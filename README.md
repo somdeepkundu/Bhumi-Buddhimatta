@@ -17,6 +17,7 @@ RuDRA Lab · C-TARA · IIT Bombay
 | **Loni old map and new map** | [Launch](https://somdeepkundu.github.io/Bhumi-Buddhimatta/loni_viewer_v3/loni_old_vs_new_map.html) | Slide between the old and the new map on the drone image: gut boundaries, roads, streams, ponds and wells |
 | **Loni crop ledger** | [Launch](https://somdeepkundu.github.io/Bhumi-Buddhimatta/loni_viewer_v3/loni_crop_ledger.html) | Village map of every Loni Devkar plot, a crop calendar ring per gut, harvest value, crop water use and pump electricity per water year, with sources linked |
 | **Pani Hishob** (पाणी हिशोब) | [Launch](https://somdeepkundu.github.io/Bhumi-Buddhimatta/pani_hishob.html) | Crop water productivity (kg and ₹ per m³) for the 49 surveyed Gats of Datli and Musalgaon, 2025-26: satellite ET, Kc × ETo and irrigation, with NDVI and a field calculator |
+| **Shivar** (Datli and Musalgaon) | [Launch](https://somdeepkundu.github.io/Bhumi-Buddhimatta/datli-musalgaon/) | Field-by-field crop timing for two Sinnar villages: Sentinel-2, Sentinel-1 and NISAR with KrishiRa Kc curves fitted per sensor, checked against farmers' 2025-26 calendars; CSV downloads |
 
 ## Use offline
 Download any `.html` file and open it — everything runs locally.  

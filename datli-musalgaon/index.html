@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shivar: Datli and Musalgaon fields from space</title>
+<meta name="description" content="Field-by-field crop timing for Datli and Musalgaon (Sinnar, Nashik) from Sentinel-2, Sentinel-1 and NISAR, matched to Maharashtra Kc curves and farmers' own crop calendars.">
+<meta property="og:title" content="Shivar: Datli and Musalgaon fields from space">
+<meta property="og:description" content="Satellite crop timing, Kc curves and farmers' calendars for two Nashik villages, gat by gat.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f2a1f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink:#1f2a1f; --muted:#5d6b5d; --line:#dfe3da; --bg:#fbfbf9; --acc:#2f6f45; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x:clip; }
+  .pnav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;padding:7px 16px;background:#1f2a1f}.pnav a{color:#cdd8c6;text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}.pnav a:hover{color:#fff}.pnav a[aria-current]{color:#fff;border-color:#a7c957}.pnav .brand{color:#fff;font-weight:600;margin-right:8px}
+  main { max-width:960px; margin:0 auto; padding:40px 20px 30px; }
+  h1 { font:400 clamp(28px, 5vw, 42px)/1.15 Georgia, "Iowan Old Style", serif; margin:0 0 12px; }
+  .lead { font-size:18px; color:var(--muted); max-width:680px; margin:0 0 30px; }
+  .apps { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:18px; margin-bottom:38px; }
+  .app { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px 22px; transition:border-color .15s; }
+  .app:hover { border-color:var(--acc); }
+  .app h2 { font:400 22px/1.25 Georgia, serif; margin:0 0 6px; }
+  .app p { margin:0 0 10px; color:var(--muted); font-size:15px; }
+  .app .go { color:var(--acc); font-weight:600; font-size:15px; }
+  .strip { display:flex; height:10px; border-radius:3px; overflow:hidden; margin:2px 0 14px; }
+  .strip span { flex:1; }
+  h3 { font:400 22px/1.3 Georgia, serif; margin:34px 0 8px; }
+  ul.find { padding-left:20px; margin:0; } ul.find li { margin:6px 0; }
+  .small { font-size:14px; color:var(--muted); }
+  footer { max-width:960px; margin:0 auto; padding:20px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<nav class="pnav" aria-label="Site"><a class="brand" href="./" aria-current="page">Shivar</a><a href="field-2025-26.html">Season 2025-26, 49 surveyed fields</a><a href="kharif-2026.html">Kharif 2026, three sensors</a><a href="data/">Data</a></nav>
+<main>
+  <h1>Datli and Musalgaon, field by field, from space</h1>
+  <p class="lead">When was each field sown, how far along is it, and how much water does it need today? Two maps answer that for two villages in Sinnar taluka, Nashik, by fitting Maharashtra's own crop coefficient (Kc) curves to what the satellites see, and checking them against what farmers told us.</p>
+
+  <div class="apps">
+    <a class="app" href="field-2025-26.html">
+      <div class="strip" aria-hidden="true"><span style="background:#d9cfa8"></span><span style="background:#e9c46a"></span><span style="background:#a7c957"></span><span style="background:#2f6f45"></span><span style="background:#2f6f45"></span><span style="background:#bc6c25"></span><span style="background:#d9cfa8"></span><span style="background:#e9c46a"></span><span style="background:#a7c957"></span><span style="background:#2f6f45"></span><span style="background:#bc6c25"></span><span style="background:#d9cfa8"></span></div>
+      <h2>Season 2025-26, 49 surveyed fields</h2>
+      <p>Sentinel-2 greenness for every field from April 2025 to July 2026, the KrishiRa Kc curve fitted to each crop, and the farmer's own sowing and harvest months. Play the season, or check where satellite and farmer disagree.</p>
+      <span class="go">Open the map</span>
+    </a>
+    <a class="app" href="kharif-2026.html">
+      <div class="strip" aria-hidden="true"><span style="background:#d95f02"></span><span style="background:#d95f02"></span><span style="background:#d95f02"></span><span style="background:#1d4e89"></span><span style="background:#1d4e89"></span><span style="background:#1d4e89"></span><span style="background:#2e7d32"></span><span style="background:#2e7d32"></span><span style="background:#2e7d32"></span></div>
+      <h2>Kharif 2026, all 2,113 gats, three sensors</h2>
+      <p>NISAR L-band, Sentinel-1 C-band and Sentinel-2 for every cadastral gat, with the soybean and maize Kc curves fitted to each sensor separately, so you can see which one gets the timing right.</p>
+      <span class="go">Open the explorer</span>
+    </a>
+  </div>
+
+  <h3>What we have found so far</h3>
+  <ul class="find">
+    <li><b>Rabi timing holds up.</b> For 2025-26 Rabi crops, the fitted Kc curve puts sowing a median 11 days after the farmer's reported month and harvest within a day, in line with normal emergence.</li>
+    <li><b>The monsoon blinds Sentinel-2 in Kharif.</b> Cloud hides June to August, so Kharif sowing is fitted about 47 days late in 2025-26. This is the gap radar should fill.</li>
+    <li><b>Sentinel-1 is close to Sentinel-2 in Kharif 2026.</b> Median sowing gap of 9 days, with 59% of gats within 12 days.</li>
+    <li><b>NISAR L-band RVI does not yet follow a crop curve.</b> In half the gats it is still rising in November, and where it can be fitted it puts sowing about 36 days after Sentinel-2. Track offsets and L-band's sensitivity to later crop structure are the likely reasons; this is under study.</li>
+  </ul>
+  <p class="small">Farmers reported months, not dates, so every comparison carries about ±15 days. Soybean and maize are told apart only by curve shape, which is weak; read the timing, not the crop. No lysimeter or field measurement checks these curves yet.</p>
+
+  <h3>How it works</h3>
+  <p class="small">Each gat's satellite series is the mean of the 10 m pixels inside its cadastral boundary. A Kc curve from Crop Kc Finder (MPKV, VNMKV and PDKV studies) is slid in time and stretched until it best matches the series; the shift gives the sowing date, the position on the curve gives the growth stage, and the curve value gives Kc, so crop water need is Kc × ETo. Methods and caveats are written out at the foot of each map.</p>
+</main>
+<footer>
+  Somdeep Kundu, RuDRA Lab, C-TARA, IIT Bombay, with Prof. Pennan Chinnasamy. Data: Sentinel-2 and Sentinel-1 (Copernicus), NISAR (NASA/ISRO, ASF DAAC), farmer survey 2025-26, village cadastral gat boundaries. Part of <a href="https://somdeepkundu.github.io/Bhumi-Buddhimatta/">Bhumi-Buddhimatta</a>. Feedback: <a href="mailto:somdeepkundu@gmail.com">somdeepkundu@gmail.com</a>.
+</footer>
+</body>
+</html>
