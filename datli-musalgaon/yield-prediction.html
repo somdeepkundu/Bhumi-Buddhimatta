@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yield for every field: Datli and Musalgaon</title>
+<meta name="description" content="Predicting crop yield for all 2,113 gats of Datli and Musalgaon from satellite water use and crop water curves, then checking it against what farmers report.">
+<meta name="theme-color" content="#1f2a1f"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+html,body{margin:0;background:#fbfbf9;color:#1f2a1f;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.pnav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;padding:7px 16px;background:#1f2a1f}.pnav a{color:#cdd8c6;text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}.pnav a[aria-current]{color:#fff;border-color:#a7c957}.pnav .brand{color:#fff;font-weight:600;margin-right:8px}
+header{max-width:1240px;margin:0 auto;padding:22px 18px 6px}h1{font:400 clamp(24px,4vw,32px)/1.2 Georgia,serif;margin:0 0 6px}.lead{color:#5d6b5d;max-width:760px;margin:0}
+main{max-width:1240px;margin:0 auto;padding:12px 18px 30px;display:grid;grid-template-columns:1.5fr 1fr;gap:16px}@media(max-width:900px){main{grid-template-columns:1fr}}
+main>*{min-width:0}#map{height:min(600px,70vh);border:1px solid #dfe3da;border-radius:6px;background:#e9ece4}
+.panel{background:#fff;border:1px solid #dfe3da;border-radius:6px;padding:14px 16px}
+h2{font:400 20px/1.3 Georgia,serif;margin:0 0 8px}h3{font-size:15px;margin:16px 0 6px}
+.steps{list-style:none;padding:0;margin:0}.steps li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid #eef0ea}.steps li:before{content:attr(data-n);position:absolute;left:0;top:8px;width:21px;height:21px;border-radius:50%;font-size:12px;text-align:center;line-height:21px;background:#e6e9e1;color:#1f2a1f}
+.steps li.done:before{background:#2f6f45;color:#fff;content:"\2713"}.steps li.next:before{background:#e9c46a}
+.tag{font-size:12px;padding:1px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}.t-done{background:#e3efe4;color:#2f6f45}.t-next{background:#fbf0d2;color:#8a6510}.t-later{background:#eef0ea;color:#5d6b5d}
+.legend{position:absolute;z-index:500;left:10px;bottom:10px;background:rgba(255,255,255,.95);border:1px solid #dfe3da;border-radius:6px;padding:7px 10px;font-size:12px;max-width:240px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ramp{height:9px;border-radius:2px;margin:3px 0 1px;background:linear-gradient(90deg,#b2182b,#ef8a62,#fddbc7,#d1e5f0,#67a9cf,#2166ac)}.rl{display:flex;justify-content:space-between;font-size:11px;color:#5d6b5d}
+.count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.count div{background:#f5f7f2;border-radius:5px;padding:8px}.count b{display:block;font-size:20px;font-weight:600}.count span{font-size:12px;color:#5d6b5d}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}th,td{padding:5px 6px;border-bottom:1px solid #eef0ea;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#5d6b5d;font-weight:600}
+.s{color:#5d6b5d;font-size:13.5px}select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid #dfe3da;border-radius:4px;background:#fff}
+a{color:#2f6f45}footer{max-width:1240px;margin:0 auto;padding:4px 18px 26px;color:#5d6b5d;font-size:13px}
+</style></head><body>
+<nav class="pnav" aria-label="Site"><a class="brand" href="./">Crop Water Maps</a><a href="field-2025-26.html">Farmers' fields, 2025-26</a><a href="kharif-2026.html">Every field, monsoon 2026</a><a href="yield-check.html">Water and yield</a><a href="yield-prediction.html" aria-current="page">Yield for every field</a><a href="data/">Download data</a></nav>
+<header><h1>Yield for every field</h1>
+<p class="lead">The aim: a predicted yield for each of the 2,113 gats, made before harvest from satellite water use and the crop water curves, which farmers can then confirm or correct. Today predictions exist only where we have field-scale water use, the 39 surveyed gats of 2025-26. The steps below fill in the rest.</p></header>
+<main>
+<div style="position:relative"><div id="map" aria-label="Map of all gats coloured by predicted yield"></div><div class="legend" id="legend"></div></div>
+<div class="panel" id="panel"><p class="s">Loading the gats.</p></div>
+</main>
+<footer>RuDRA Lab, C-TARA, IIT Bombay, with Prof. Pennan Chinnasamy. Method: Doorenbos and Kassam (1979), FAO Irrigation and Drainage Paper 33. Data: <a href="data/">Download data</a>.</footer>
+<script>
+const CROPS=['All crops','Wheat','Onion','Maize','Soybean'];let crop='All crops',sel=null,G,P,lyr,map;
+const ramp=v=>{const c=[[178,24,43],[239,138,98],[253,219,199],[209,229,240],[103,169,207],[33,102,172]];v=Math.max(0,Math.min(1,v));const n=c.length-1,i=Math.min(n-1,Math.floor(v*n)),u=v*n-i;return`rgb(${c[i].map((x,k)=>Math.round(x+(c[i+1][k]-x)*u)).join(',')})`};
+function rows(id){return (P[id]||[]).filter(r=>crop==='All crops'||r.crop===crop)}
+function style(f){const id=f.properties.survey_id,rs=id?rows(id):[];
+  if(!rs.length) return{color:'#9aa39a',weight:.4,fillColor:id?'#d9d4c4':'#cfd3c9',fillOpacity:id?.6:.35};
+  const m=rs.reduce((a,r)=>a+r.pred_rel,0)/rs.length;return{color:id===sel?'#111':'#1f2a1f',weight:id===sel?3.5:2,fillColor:ramp((m-.5)/.5),fillOpacity:.92}}
+function legend(){document.getElementById('legend').innerHTML=`<b style="font-weight:600">Predicted yield, share of the village best</b><div class="ramp"></div><div class="rl"><span>50% or less</span><span>100%</span></div><div style="margin-top:5px"><i style="background:#d9d4c4"></i>Surveyed, no prediction for this crop</div><div><i style="background:#cfd3c9"></i>Not yet predicted: needs field-wide water use</div>`}
+const fmtT=v=>v==null?'–':v.toFixed(1);
+function panel(){const nS=Object.keys(P).length,nR=Object.values(P).flat().filter(r=>crop==='All crops'||r.crop===crop).length;
+ let h=`<h2>Where the predictions stand</h2><div class="count"><div><b>2,113</b><span>gats in the two villages</span></div><div><b>${nS}</b><span>with a prediction (2025-26)</span></div><div><b>${(2113-nS).toLocaleString()}</b><span>still to predict</span></div></div>
+ <label class="s">Show <select id="crop">${CROPS.map(c=>`<option${c===crop?' selected':''}>${c}</option>`).join('')}</select></label> <span class="s">${nR} crop seasons</span>`;
+ if(sel){const rs=P[sel]||[];h+=`<h3>${sel}</h3>`+(rs.length?`<table><tr><th>Crop</th><th>Water ratio</th><th>Predicted t/ha</th><th>Farmer t/ha</th></tr>${rs.map(r=>`<tr><td>${r.crop}, ${r.season}</td><td>${r.rel_et.toFixed(2)}</td><td>${fmtT(r.pred_t)}</td><td>${fmtT(r.rep_t)}</td></tr>`).join('')}</table><p class="s">Water ratio = satellite water use ÷ crop water need (ETa/ETx). Predicted = (1 − Ky × (1 − ratio)) × the village's top-10% yield for that crop. <a href="field-2025-26.html?field=${sel}">Open this field on the 2025-26 map</a>.</p>`:'<p class="s">Surveyed, but no crop with a reported yield and water use.</p>')}
+ else h+=`<p class="s">Click a coloured gat to compare the prediction with what the farmer reported.</p>`;
+ h+=`<h3>How every gat gets a prediction</h3><ol class="steps">
+ <li class="done" data-n="1"><b>Crop timing for every gat</b><span class="tag t-done">done</span><div class="s">Sowing date and growth stage from the crop water curve fitted to Sentinel-2, Sentinel-1 and NISAR. <a href="kharif-2026.html">Monsoon 2026 map</a>.</div></li>
+ <li data-n="2"><b>Crop water need for every gat</b><span class="tag t-next">method ready</span><div class="s">Fitted curve × reference evapotranspiration gives ETx from each gat's fitted sowing date; it runs together with step 3.</div></li>
+ <li class="next" data-n="3"><b>Satellite water use for every gat</b><span class="tag t-next">next</span><div class="s">Run the Landsat SEBAL energy balance over the whole village for monsoon 2026, not only the 49 surveyed gats.</div></li>
+ <li data-n="4"><b>Predicted yield for every gat</b><span class="tag t-later">after step 3</span><div class="s">ETa ÷ ETx through the water-deficit equation, shown on this map before harvest.</div></li>
+ <li data-n="5"><b>Farmers check it</b><span class="tag t-later">after harvest</span><div class="s">Reported yields from a sample of gats, compared gat by gat on this page.</div></li></ol>
+ <h3>What to expect</h3><p class="s">On the 2025-26 fields the water-deficit prediction barely tracks farmers' yields (ρ = 0.13), and greenness alone does no better. The full-village run is how to find out whether that improves with better monsoon water use, or whether yield here depends mostly on things water does not show. <a href="yield-check.html">Details on the Water and yield page</a>.</p>`;
+ const p=document.getElementById('panel');p.innerHTML=h;p.querySelector('#crop').onchange=e=>{crop=e.target.value;lyr.setStyle(style);panel()}}
+Promise.all(['data/api/gat-outlines.json','data/api/yield-predictions-2025-26.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status+' '+u);return r.json()}))).then(([g,p])=>{G=g;P=p;
+ map=L.map('map');L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'}).addTo(map);
+ lyr=L.geoJSON(G,{style,onEachFeature:(f,l)=>{const id=f.properties.survey_id;l.bindTooltip(()=>{const rs=id?rows(id):[];return`<b>${f.properties.village} gat ${f.properties.gat}</b>, ${f.properties.area_ha} ha<br>`+(rs.length?rs.map(r=>`${r.crop}: predicted ${fmtT(r.pred_t)}, farmer ${fmtT(r.rep_t)} t/ha`).join('<br>'):id?'surveyed, no prediction':'not yet predicted')},{sticky:true});if(id)l.on('click',()=>{sel=id;lyr.setStyle(style);panel()})}}).addTo(map);
+ map.fitBounds(lyr.getBounds(),{padding:[10,10]});legend();panel();
+}).catch(e=>{document.getElementById('panel').innerHTML='<p>Could not load the data ('+e.message+'). Reload the page.</p>'});
+</script></body></html>
